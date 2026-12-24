@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.pfx
+*.p12
+*.key
+*.sqlite*
+scratch/
+public/*.js
+public/*.css
+public/*.woff2
+testcert-*/
+*.zip
