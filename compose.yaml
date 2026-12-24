@@ -1,0 +1,45 @@
+name: hospeda
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - sqlite:/data
+    environment:
+      PORT: "3000"
+      DEMO: ${DEMO:-1}
+      SUNAT_MODE: ${SUNAT_MODE:-beta}
+      ADMIN_EMAIL:
+      ADMIN_PASSWORD:
+      SECURE_COOKIE:
+      RUC:
+      RAZON_SOCIAL:
+      UBIGEO:
+      DEPARTAMENTO:
+      PROVINCIA:
+      DISTRITO:
+      DOMICILIO:
+      SOL_USER:
+      SOL_PASS:
+      PFX_PASSWORD:
+      INICIO_F001:
+      INICIO_B001:
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      start_interval: 2s
+      retries: 3
+
+volumes:
+  sqlite:

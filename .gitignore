@@ -5,6 +5,7 @@ node_modules/
 *.key
 *.sqlite*
 scratch/
+respaldos/
 public/*.js
 public/*.css
 public/*.woff2

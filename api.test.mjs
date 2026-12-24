@@ -33,6 +33,7 @@ test("La API protege el acceso, los roles y las sesiones revocadas", async (t) =
     return cookie.split(";")[0];
   };
   assert.deepEqual(await (await request("/api/state")).json(), { user: null });
+  assert.deepEqual(await (await request("/health")).json(), { ready: true });
   assert.equal((await request("/files/1/xml")).status, 401);
   assert.equal((await request("/api/pay", "", {})).status, 401);
   assert.equal(

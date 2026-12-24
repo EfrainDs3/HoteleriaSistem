@@ -7,7 +7,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import { strToU8, zipSync } from "fflate";
 import { backup, DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
-import { backupHotel } from "./backup.mjs";
+import { backupHotel, restoreHotel } from "./backup.mjs";
 Object.assign(process.env, {
   DB: ":memory:",
   DEMO: "1",
@@ -188,12 +188,23 @@ test("El respaldo incluye los cambios del WAL y conserva copias anteriores", asy
       "PRAGMA journal_mode=WAL; UPDATE hotel SET name='Primer nombre'",
     );
     const first = await backupHotel(source, destination);
+    assert(!existsSync(first + "-shm"));
+    assert(!existsSync(first + "-wal"));
     active.exec("UPDATE hotel SET name='Segundo nombre'");
     const second = await backupHotel(source, destination);
     assert.notEqual(first, second);
+    const recovery = join(dir, "recuperada.sqlite");
+    await assert.rejects(
+      restoreHotel(first, recovery, "production"),
+      /entorno/,
+    );
+    assert(!existsSync(recovery));
+    await restoreHotel(first, recovery, "demo");
+    await assert.rejects(restoreHotel(second, recovery, "demo"), /Ya existe/);
     for (const [path, name] of [
       [first, "Primer nombre"],
       [second, "Segundo nombre"],
+      [recovery, "Primer nombre"],
     ]) {
       const restored = new DatabaseSync(path, { readOnly: true });
       try {

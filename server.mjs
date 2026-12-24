@@ -38,6 +38,10 @@ export const server = createServer(async (req, res) => {
   try {
     const url = req.url.split("?")[0];
     if (!["GET", "POST"].includes(req.method)) return json({}, 405);
+    if (req.method === "GET" && url === "/health") {
+      const ready = one("SELECT 1 FROM hotel WHERE id=1");
+      return json({ ready: !!ready }, ready ? 200 : 503);
+    }
     if (
       req.method === "GET" &&
       (url === "/" ||
@@ -188,7 +192,11 @@ export const server = createServer(async (req, res) => {
   }
 });
 if (import.meta.main) {
-  const host = demo ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
+  if (process.env.DB === ":memory:")
+    throw Error(
+      "La base en memoria es exclusiva de las pruebas. Ejecuta npm start.",
+    );
+  const host = "0.0.0.0";
   server.listen(Number(process.env.PORT || 3000), host, () =>
     console.log(
       `Hospeda en http://${host}:${server.address().port}${demo ? " · Demo con datos ficticios" : ""}`,

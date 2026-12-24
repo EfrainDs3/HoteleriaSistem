@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      PFX_PATH: /run/secrets/certificado.pfx
+    volumes:
+      - type: bind
+        source: ${PFX_PATH:?Define PFX_PATH con la ruta al certificado}
+        target: /run/secrets/certificado.pfx
+        read_only: true
+        bind:
+          create_host_path: false

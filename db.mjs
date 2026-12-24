@@ -1,12 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
-if (!["0", "1", undefined].includes(process.env.DEMO))
-  throw Error("DEMO debe ser 0 o 1");
-export const demo = process.env.DEMO !== "0";
-if (demo && process.env.SUNAT_MODE === "production")
-  throw Error("Producción requiere DEMO=0");
+import { demo, mode, dockerDatabase } from "./storage.mjs";
+export { demo };
 export const db = new DatabaseSync(
-  process.env.DB || (demo ? "demo.sqlite" : "hotel.sqlite"),
+  process.env.DB === ":memory:" ? ":memory:" : dockerDatabase(),
 );
 export const all = (sql, ...p) => db.prepare(sql).all(...p),
   one = (sql, ...p) => db.prepare(sql).get(...p),
@@ -60,11 +57,6 @@ CREATE INDEX IF NOT EXISTS movements_shift ON movements(shift,method);
 db.exec(
   "CREATE TABLE IF NOT EXISTS runtime (id INTEGER PRIMARY KEY, mode TEXT)",
 );
-const mode = demo
-  ? "demo"
-  : process.env.SUNAT_MODE === "production"
-    ? "production"
-    : "beta";
 run("INSERT OR IGNORE INTO runtime VALUES (1,?)", mode);
 if (one("SELECT mode FROM runtime").mode !== mode)
   throw Error("Usa una base DB separada para cada entorno");
